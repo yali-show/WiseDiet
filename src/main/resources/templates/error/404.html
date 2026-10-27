@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>404 · No encontrado</title>
+	<link rel="stylesheet" th:href="@{/css/estilos.css}" href="/css/estilos.css">
+</head>
+<body>
+	<header class="cabecera">
+		<h1>404 — Recurso no encontrado</h1>
+		<p th:text="${message} ?: 'La página o la receta que buscas no existe.'">
+			La página o la receta que buscas no existe.
+		</p>
+		<nav class="nav-simple">
+			<a th:href="@{/}">Inicio</a>
+			<a th:href="@{/recetas}">Volver al listado</a>
+		</nav>
+	</header>
+</body>
+</html>

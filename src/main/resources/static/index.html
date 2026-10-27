@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Catálogo de Recetas · MDAI</title>
+	<link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+	<header class="cabecera">
+		<h1>Catálogo de Recetas</h1>
+		<p>Proyecto MDAI. Listado web y API REST.</p>
+	</header>
+
+	<main class="contenido">
+		<section>
+			<h2>Vistas</h2>
+			<ul>
+				<li><a href="/recetas">Listado de recetas</a></li>
+				<li><a href="/recetas?vegetariana=true">Vegetarianas</a></li>
+				<li><a href="/recetas/1">Detalle (id 1)</a></li>
+				<li><a href="/recetas/nueva">Nueva receta</a></li>
+			</ul>
+		</section>
+
+		<section>
+			<h2>API REST</h2>
+			<ul>
+				<li><a href="/api/recetas">GET /api/recetas</a></li>
+				<li><a href="/api/recetas?vegetariana=true">GET /api/recetas?vegetariana=true</a></li>
+				<li><a href="/api/recetas/1">GET /api/recetas/1</a></li>
+				<li><a href="/api/recetas/rapidas">GET /api/recetas/rapidas</a></li>
+				<li><a href="/api/recetas/buscar?q=pollo">GET /api/recetas/buscar?q=pollo</a></li>
+			</ul>
+		</section>
+	</main>
+
+	<footer class="pie">
+		<p>MDAI · UEx</p>
+	</footer>
+</body>
+</html>

@@ -1,0 +1,198 @@
+:root {
+	--fondo: #f6f1e8;
+	--tinta: #1c2a1f;
+	--acento: #2f6b4f;
+	--acento-suave: #d8ebe0;
+	--borde: #c9bfb0;
+	--destacada: #fff4d6;
+	--rapida: #e3f2fd;
+	--aviso: #5a3d1b;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+	background:
+		radial-gradient(circle at top left, #efe6d6 0%, transparent 45%),
+		linear-gradient(180deg, #faf7f1 0%, var(--fondo) 100%);
+	color: var(--tinta);
+	min-height: 100vh;
+	line-height: 1.5;
+}
+
+.cabecera,
+.contenido,
+.pie {
+	width: min(960px, 92vw);
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.cabecera {
+	padding: 2.5rem 0 1rem;
+}
+
+.cabecera h1 {
+	margin: 0 0 0.4rem;
+	font-size: clamp(1.8rem, 4vw, 2.6rem);
+	letter-spacing: -0.02em;
+}
+
+.nav-simple {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.25rem;
+	margin: 1rem 0 1.5rem;
+}
+
+.nav-simple a {
+	color: var(--acento);
+}
+
+.filtros {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 1rem 0 1.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+.filtros a {
+	display: inline-block;
+	padding: 0.35rem 0.85rem;
+	border: 1px solid var(--borde);
+	border-radius: 999px;
+	text-decoration: none;
+	color: var(--tinta);
+	background: #fff;
+}
+
+.filtros a.activo {
+	background: var(--acento);
+	border-color: var(--acento);
+	color: #fff;
+}
+
+.tabla-recetas {
+	width: 100%;
+	border-collapse: collapse;
+	background: rgba(255, 255, 255, 0.72);
+}
+
+.tabla-recetas th,
+.tabla-recetas td {
+	padding: 0.7rem 0.8rem;
+	border-bottom: 1px solid var(--borde);
+	text-align: left;
+}
+
+.tabla-recetas th {
+	font-size: 0.85rem;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.fila-destacada {
+	background: var(--destacada);
+}
+
+.fila-rapida {
+	background: var(--rapida);
+}
+
+.fila-destacada.fila-rapida {
+	background: linear-gradient(90deg, var(--destacada), var(--rapida));
+}
+
+.vacia {
+	padding: 1.25rem;
+	border: 1px dashed var(--borde);
+	background: #fff;
+	color: var(--aviso);
+}
+
+.detalle,
+.formulario {
+	background: rgba(255, 255, 255, 0.8);
+	border: 1px solid var(--borde);
+	padding: 1.25rem 1.5rem;
+	margin-bottom: 2rem;
+}
+
+.detalle dl {
+	display: grid;
+	grid-template-columns: 10rem 1fr;
+	gap: 0.4rem 1rem;
+}
+
+.detalle dt {
+	font-weight: 700;
+}
+
+.badge {
+	display: inline-block;
+	padding: 0.15rem 0.55rem;
+	border-radius: 999px;
+	background: var(--acento-suave);
+	font-size: 0.85rem;
+}
+
+.flash {
+	padding: 0.75rem 1rem;
+	margin-bottom: 1rem;
+	background: var(--acento-suave);
+	border-left: 4px solid var(--acento);
+	font-weight: 700;
+}
+
+.ayuda {
+	margin-top: 1rem;
+	color: #5c665f;
+	font-size: 0.95rem;
+}
+
+.formulario label {
+	display: block;
+	margin-top: 0.75rem;
+	font-weight: 600;
+}
+
+.formulario input[type="text"],
+.formulario input[type="number"],
+.formulario textarea {
+	width: 100%;
+	max-width: 32rem;
+	padding: 0.45rem 0.6rem;
+	margin-top: 0.25rem;
+	border: 1px solid var(--borde);
+	border-radius: 4px;
+	font: inherit;
+}
+
+.formulario .checks {
+	display: flex;
+	gap: 1.5rem;
+	margin-top: 1rem;
+}
+
+.formulario button {
+	margin-top: 1.25rem;
+	padding: 0.55rem 1.2rem;
+	border: none;
+	border-radius: 4px;
+	background: var(--acento);
+	color: #fff;
+	font: inherit;
+	cursor: pointer;
+}
+
+.pie {
+	padding: 2rem 0 3rem;
+	color: #5c665f;
+	font-size: 0.95rem;
+}

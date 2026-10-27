@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${status} + ' · Error'">Error</title>
+	<link rel="stylesheet" th:href="@{/css/estilos.css}" href="/css/estilos.css">
+</head>
+<body>
+	<header class="cabecera">
+		<h1 th:text="${status} + ' — ' + ${error}">Error</h1>
+		<p th:text="${message} ?: 'Ha ocurrido un error.'">Ha ocurrido un error.</p>
+		<nav class="nav-simple">
+			<a th:href="@{/}">Inicio</a>
+			<a th:href="@{/recetas}">Listado de recetas</a>
+		</nav>
+	</header>
+</body>
+</html>

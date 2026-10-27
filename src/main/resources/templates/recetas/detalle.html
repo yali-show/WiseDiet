@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${receta.nombre} + ' · ' + ${tituloApp}">Detalle de receta</title>
+	<link rel="stylesheet" th:href="@{/css/estilos.css}" href="/css/estilos.css">
+</head>
+<body>
+	<header class="cabecera">
+		<h1 th:text="${receta.nombre}">Tortilla de patatas</h1>
+		<nav class="nav-simple">
+			<a th:href="@{/}">Inicio</a>
+			<a th:href="@{/recetas}">Listado</a>
+			<a th:href="@{/recetas/nueva}">Nueva receta</a>
+		</nav>
+		<p class="flash" th:if="${mensaje}" th:text="${mensaje}">Receta guardada</p>
+	</header>
+
+	<main class="contenido">
+		<article class="detalle">
+			<p th:text="${receta.descripcion}">Descripción de ejemplo.</p>
+			<dl>
+				<dt>Ingredientes</dt>
+				<dd th:text="${receta.ingredientes}">huevos, patatas</dd>
+				<dt>Preparación</dt>
+				<dd>
+					<span th:text="${receta.minutosPreparacion}">40</span> min
+					<span class="badge" th:if="${receta.rapida}">rápida (≤ <span th:text="${umbralRapida}">30</span> min)</span>
+				</dd>
+				<dt>Energía</dt>
+				<dd>
+					<span th:text="${#numbers.formatInteger(receta.kcalPorRacion, 1)}">320</span> kcal/ración
+				</dd>
+				<dt>Vegetariana</dt>
+				<dd th:text="${receta.vegetariana} ? 'Sí' : 'No'">Sí</dd>
+				<dt>Destacada</dt>
+				<dd th:text="${receta.destacada} ? 'Sí' : 'No'">Sí</dd>
+				<dt>Fecha de alta</dt>
+				<dd th:text="${#temporals.format(receta.fechaAlta, 'dd/MM/yyyy')}">10/01/2026</dd>
+			</dl>
+		</article>
+	</main>
+</body>
+</html>
