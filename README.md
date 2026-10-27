@@ -1,10 +1,12 @@
 # Catálogo de Recetas · MDAI · Entrega 1
 
+**Repositorio:** https://github.com/yali-show/WiseDiet
+
 ## Estudiante
 
 | Nombre | Usuario Git | Partes principales en las que ha trabajado |
 |--------|-------------|--------------------------------------------|
-| Ilya Bilyi | ilyabilyi | Modelo, servicio, API, vistas, configuración |
+| Ilya Bilyi | yali-show | Modelo, servicio, API, vistas, configuración |
 
 ## Temática
 
