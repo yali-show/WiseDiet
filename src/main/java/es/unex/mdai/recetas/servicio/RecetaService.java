@@ -2,35 +2,59 @@ package es.unex.mdai.recetas.servicio;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import es.unex.mdai.recetas.dto.CategoriaDto;
+import es.unex.mdai.recetas.dto.RecetaDto;
+import es.unex.mdai.recetas.dto.RecetaResumen;
+import es.unex.mdai.recetas.dto.ValoracionDto;
+import es.unex.mdai.recetas.excepcion.ReglaNegocioException;
+import es.unex.mdai.recetas.modelo.Categoria;
+import es.unex.mdai.recetas.modelo.Dificultad;
 import es.unex.mdai.recetas.modelo.Receta;
+import es.unex.mdai.recetas.modelo.Valoracion;
+import es.unex.mdai.recetas.repositorio.CategoriaRepository;
+import es.unex.mdai.recetas.repositorio.RecetaRepository;
+import es.unex.mdai.recetas.repositorio.ValoracionRepository;
 
 @Service
+@Transactional(readOnly = true)
 public class RecetaService {
 
-	private final CopyOnWriteArrayList<Receta> recetas = new CopyOnWriteArrayList<>();
-	private final AtomicLong secuenciaId = new AtomicLong(0);
+	private static final Set<String> SORT_PERMITIDOS = Set.of(
+			"nombre", "minutosPreparacion", "kcalPorRacion", "fechaAlta");
+
+	private final RecetaRepository recetaRepository;
+	private final CategoriaRepository categoriaRepository;
+	private final ValoracionRepository valoracionRepository;
 	private final int maxResultadosBuscar;
 	private final String tituloApp;
 	private final int umbralRapida;
 
 	public RecetaService(
+			RecetaRepository recetaRepository,
+			CategoriaRepository categoriaRepository,
+			ValoracionRepository valoracionRepository,
 			@Value("${recetas.umbral-rapida:30}") int umbralRapida,
 			@Value("${recetas.titulo-app:Catálogo de Recetas}") String tituloApp,
 			@Value("${recetas.max-resultados-buscar:50}") int maxResultadosBuscar) {
+		this.recetaRepository = recetaRepository;
+		this.categoriaRepository = categoriaRepository;
+		this.valoracionRepository = valoracionRepository;
 		this.umbralRapida = umbralRapida;
 		this.tituloApp = tituloApp;
 		this.maxResultadosBuscar = maxResultadosBuscar;
 		Receta.setUmbralRapida(umbralRapida);
-		cargarDatosEjemplo();
 	}
 
 	public String getTituloApp() {
@@ -41,74 +65,164 @@ public class RecetaService {
 		return umbralRapida;
 	}
 
-	public List<Receta> listar(Boolean vegetariana) {
-		if (vegetariana == null) {
-			return List.copyOf(recetas);
+	public Pageable validarPageable(Pageable pageable) {
+		for (Sort.Order order : pageable.getSort()) {
+			if (!SORT_PERMITIDOS.contains(order.getProperty())) {
+				throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+						"Campo de orden no permitido: " + order.getProperty());
+			}
 		}
-		return recetas.stream()
-				.filter(r -> r.isVegetariana() == vegetariana)
-				.collect(Collectors.toList());
+		return pageable;
 	}
 
-	public Optional<Receta> buscarPorId(Long id) {
-		return recetas.stream()
-				.filter(r -> r.getId().equals(id))
-				.findFirst();
+	public Page<RecetaDto> listar(Boolean vegetariana, Long categoriaId, Pageable pageable) {
+		Pageable seguro = validarPageable(pageable);
+		Page<Receta> pagina;
+		if (categoriaId != null && vegetariana != null) {
+			pagina = recetaRepository.findByCategoriaIdAndVegetariana(categoriaId, vegetariana, seguro);
+		} else if (categoriaId != null) {
+			pagina = recetaRepository.findByCategoriaId(categoriaId, seguro);
+		} else if (vegetariana != null) {
+			pagina = recetaRepository.findByVegetariana(vegetariana, seguro);
+		} else {
+			pagina = recetaRepository.findAll(seguro);
+		}
+		return pagina.map(r -> {
+			r.getCategoria().getNombre();
+			return RecetaDto.from(r);
+		});
 	}
 
-	public List<Receta> listarRapidas() {
-		return recetas.stream()
-				.filter(Receta::isRapida)
-				.collect(Collectors.toList());
+	public RecetaDto buscarPorId(Long id) {
+		Receta receta = recetaRepository.findByIdWithCategoriaAndValoraciones(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+						"Receta no encontrada: " + id));
+		Double media = valoracionRepository.mediaEstrellas(id);
+		List<ValoracionDto> vals = receta.getValoraciones().stream()
+				.map(ValoracionDto::from)
+				.toList();
+		return RecetaDto.from(receta, media, vals);
 	}
 
-	public List<Receta> buscar(String q) {
-		String consulta = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
-		return recetas.stream()
-				.filter(r -> consulta.isEmpty()
-						|| contiene(r.getNombre(), consulta)
-						|| contiene(r.getIngredientes(), consulta))
-				.limit(maxResultadosBuscar)
-				.collect(Collectors.toList());
+	public List<RecetaDto> listarRapidas() {
+		return recetaRepository.findByMinutosPreparacionLessThanEqual(umbralRapida).stream()
+				.map(r -> {
+					r.getCategoria().getNombre();
+					return RecetaDto.from(r);
+				})
+				.toList();
 	}
 
-	public Receta guardar(Receta nueva) {
-		long id = secuenciaId.incrementAndGet();
-		nueva.setId(id);
+	public List<RecetaDto> buscar(String q) {
+		String consulta = q == null ? "" : q.trim();
+		List<Receta> encontradas;
+		if (consulta.isEmpty()) {
+			encontradas = recetaRepository.findAll(PageRequest.of(0, maxResultadosBuscar)).getContent();
+		} else {
+			encontradas = recetaRepository
+					.findByNombreContainingIgnoreCaseOrIngredientesContainingIgnoreCase(consulta, consulta)
+					.stream()
+					.limit(maxResultadosBuscar)
+					.toList();
+		}
+		return encontradas.stream()
+				.map(r -> {
+					r.getCategoria().getNombre();
+					return RecetaDto.from(r);
+				})
+				.toList();
+	}
+
+	public List<RecetaDto> listarDensas(double minRatio) {
+		return recetaRepository.findDensas(minRatio).stream()
+				.map(r -> {
+					r.getCategoria().getNombre();
+					return RecetaDto.from(r);
+				})
+				.toList();
+	}
+
+	public List<RecetaResumen> listarResumenes() {
+		return recetaRepository.findResumenes();
+	}
+
+	public List<CategoriaDto> listarCategorias() {
+		return categoriaRepository.findByActivaTrueOrderByNombreAsc().stream()
+				.map(CategoriaDto::from)
+				.toList();
+	}
+
+	public List<RecetaDto> listarPorCategoria(Long categoriaId) {
+		if (!categoriaRepository.existsById(categoriaId)) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+					"Categoria no encontrada: " + categoriaId);
+		}
+		return recetaRepository.findAllByCategoriaIdWithCategoria(categoriaId).stream()
+				.map(RecetaDto::from)
+				.toList();
+	}
+
+	@Transactional
+	public RecetaDto guardar(Receta nueva, Long categoriaId) {
+		Categoria categoria = categoriaRepository.findById(categoriaId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+						"Categoria no valida: " + categoriaId));
+		if (nueva.getMinutosPreparacion() <= 0) {
+			nueva.setMinutosPreparacion(1);
+		}
 		if (nueva.getFechaAlta() == null) {
 			nueva.setFechaAlta(LocalDate.now());
 		}
-		recetas.add(nueva);
-		return nueva;
+		if (nueva.getDificultad() == null) {
+			nueva.setDificultad(Dificultad.MEDIA);
+		}
+		nueva.setCategoria(categoria);
+		Receta guardada = recetaRepository.save(nueva);
+		return RecetaDto.from(guardada);
 	}
 
-	private static boolean contiene(String texto, String consulta) {
-		return texto != null && texto.toLowerCase(Locale.ROOT).contains(consulta);
+	@Transactional
+	public int promocionKcal(int delta, boolean soloVegetariana) {
+		if (delta <= 0) {
+			throw new ReglaNegocioException("El delta debe ser positivo");
+		}
+		Boolean filtro = soloVegetariana ? Boolean.TRUE : null;
+		List<Receta> afectadas = recetaRepository.findForPromocion(filtro);
+		for (Receta r : afectadas) {
+			if (r.getKcalPorRacion() - delta < 0) {
+				throw new ReglaNegocioException(
+						"La promocion dejaria kcal negativas en: " + r.getNombre());
+			}
+		}
+		for (Receta r : afectadas) {
+			r.setKcalPorRacion(r.getKcalPorRacion() - delta);
+		}
+		return afectadas.size();
 	}
 
-	private void cargarDatosEjemplo() {
-		alta("Tortilla de patatas", "Clásica tortilla española jugosa.",
-				"huevos, patatas, cebolla, aceite, sal", 40, 320, true, true, LocalDate.of(2026, 1, 10));
-		alta("Gazpacho andaluz", "Sopa fría de tomate para el verano.",
-				"tomate, pepino, pimiento, ajo, aceite, vinagre", 20, 110, true, true, LocalDate.of(2026, 2, 5));
-		alta("Paella de marisco", "Arroz con mariscos al estilo valenciano.",
-				"arroz, gambas, mejillones, calamar, azafrán", 55, 480, false, true, LocalDate.of(2026, 3, 1));
-		alta("Ensalada de quinoa", "Ensalada completa lista en poco tiempo.",
-				"quinoa, aguacate, tomate cherry, limón, rúcula", 25, 290, true, false, LocalDate.of(2026, 3, 12));
-		alta("Pollo al ajillo", "Pollo salteado con ajo y vino blanco.",
-				"pollo, ajo, vino blanco, perejil, aceite", 35, 410, false, false, LocalDate.of(2026, 4, 2));
-		alta("Crema de calabaza", "Crema suave con un toque de jengibre.",
-				"calabaza, cebolla, jengibre, nata, sal", 45, 180, true, false, LocalDate.of(2026, 4, 18));
-		alta("Bocadillo de jamón", "Bocadillo rápido de jamón ibérico.",
-				"pan, jamón ibérico, tomate, aceite", 10, 350, false, false, LocalDate.of(2026, 5, 8));
-		alta("Lentejas estofadas", "Guiso tradicional de lentejas con verduras.",
-				"lentejas, zanahoria, cebolla, pimentón, laurel", 60, 260, true, true, LocalDate.of(2026, 5, 20));
+	@Transactional
+	public ValoracionDto anadirValoracion(Long recetaId, int estrellas, String comentario) {
+		if (estrellas < 1 || estrellas > 5) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estrellas entre 1 y 5");
+		}
+		Receta receta = recetaRepository.findByIdWithCategoriaAndValoraciones(recetaId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+						"Receta no encontrada: " + recetaId));
+		Valoracion v = new Valoracion(estrellas, comentario, LocalDate.now());
+		receta.addValoracion(v);
+		recetaRepository.save(receta);
+		return ValoracionDto.from(v);
 	}
 
-	private void alta(String nombre, String descripcion, String ingredientes,
-			int minutos, int kcal, boolean vegetariana, boolean destacada, LocalDate fecha) {
-		long id = secuenciaId.incrementAndGet();
-		recetas.add(new Receta(id, nombre, descripcion, ingredientes,
-				minutos, kcal, vegetariana, destacada, fecha));
+	@Transactional
+	public void eliminarValoracion(Long recetaId, Long valoracionId) {
+		Receta receta = recetaRepository.findByIdWithCategoriaAndValoraciones(recetaId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+						"Receta no encontrada: " + recetaId));
+		Valoracion v = valoracionRepository.findByIdAndRecetaId(valoracionId, recetaId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+						"Valoracion no encontrada: " + valoracionId));
+		receta.removeValoracion(v);
+		recetaRepository.save(receta);
 	}
 }
