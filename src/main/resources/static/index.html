@@ -3,40 +3,43 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Catálogo de Recetas · MDAI</title>
+	<title>Catalogo de Recetas · MDAI</title>
 	<link rel="stylesheet" href="/css/estilos.css">
 </head>
 <body>
 	<header class="cabecera">
-		<h1>Catálogo de Recetas</h1>
-		<p>Proyecto MDAI. Listado web y API REST.</p>
+		<h1>Catalogo de Recetas</h1>
+		<p>Proyecto MDAI Entrega 2. Persistencia H2 + JPA.</p>
 	</header>
 
 	<main class="contenido">
 		<section>
 			<h2>Vistas</h2>
 			<ul>
-				<li><a href="/recetas">Listado de recetas</a></li>
-				<li><a href="/recetas?vegetariana=true">Vegetarianas</a></li>
+				<li><a href="/recetas">Listado paginado</a></li>
+				<li><a href="/recetas?categoriaId=1">Filtro por categoria</a></li>
 				<li><a href="/recetas/1">Detalle (id 1)</a></li>
 				<li><a href="/recetas/nueva">Nueva receta</a></li>
+				<li><a href="/h2-console">Consola H2</a></li>
 			</ul>
 		</section>
 
 		<section>
 			<h2>API REST</h2>
 			<ul>
-				<li><a href="/api/recetas">GET /api/recetas</a></li>
-				<li><a href="/api/recetas?vegetariana=true">GET /api/recetas?vegetariana=true</a></li>
-				<li><a href="/api/recetas/1">GET /api/recetas/1</a></li>
+				<li><a href="/api/recetas?page=0&size=3&sort=nombre,asc">GET /api/recetas (pagina)</a></li>
 				<li><a href="/api/recetas/rapidas">GET /api/recetas/rapidas</a></li>
 				<li><a href="/api/recetas/buscar?q=pollo">GET /api/recetas/buscar?q=pollo</a></li>
+				<li><a href="/api/recetas/densas?minRatio=8">GET /api/recetas/densas</a></li>
+				<li><a href="/api/recetas/resumenes">GET /api/recetas/resumenes</a></li>
+				<li><a href="/api/categorias">GET /api/categorias</a></li>
+				<li><a href="/api/categorias/1/recetas">GET /api/categorias/1/recetas</a></li>
 			</ul>
 		</section>
 	</main>
 
 	<footer class="pie">
-		<p>MDAI · UEx</p>
+		<p>MDAI · UEx · Entrega 2</p>
 	</footer>
 </body>
 </html>

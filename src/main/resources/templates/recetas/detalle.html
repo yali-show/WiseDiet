@@ -3,43 +3,67 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title th:text="${receta.nombre} + ' · ' + ${tituloApp}">Detalle de receta</title>
+	<title th:text="${receta.nombre()} + ' · ' + ${tituloApp}">Detalle</title>
 	<link rel="stylesheet" th:href="@{/css/estilos.css}" href="/css/estilos.css">
 </head>
 <body>
 	<header class="cabecera">
-		<h1 th:text="${receta.nombre}">Tortilla de patatas</h1>
+		<h1 th:text="${receta.nombre()}">Tortilla</h1>
 		<nav class="nav-simple">
 			<a th:href="@{/}">Inicio</a>
 			<a th:href="@{/recetas}">Listado</a>
 			<a th:href="@{/recetas/nueva}">Nueva receta</a>
 		</nav>
-		<p class="flash" th:if="${mensaje}" th:text="${mensaje}">Receta guardada</p>
+		<p class="flash" th:if="${mensaje}" th:text="${mensaje}">OK</p>
 	</header>
 
 	<main class="contenido">
 		<article class="detalle">
-			<p th:text="${receta.descripcion}">Descripción de ejemplo.</p>
+			<p th:text="${receta.descripcion()}">Descripcion</p>
 			<dl>
+				<dt>Categoria</dt>
+				<dd th:text="${receta.categoriaNombre()}">Principales</dd>
 				<dt>Ingredientes</dt>
-				<dd th:text="${receta.ingredientes}">huevos, patatas</dd>
-				<dt>Preparación</dt>
+				<dd th:text="${receta.ingredientes()}">huevos</dd>
+				<dt>Preparacion</dt>
 				<dd>
-					<span th:text="${receta.minutosPreparacion}">40</span> min
-					<span class="badge" th:if="${receta.rapida}">rápida (≤ <span th:text="${umbralRapida}">30</span> min)</span>
+					<span th:text="${receta.minutosPreparacion()}">40</span> min
+					<span class="badge" th:if="${receta.rapida()}">rapida</span>
 				</dd>
-				<dt>Energía</dt>
-				<dd>
-					<span th:text="${#numbers.formatInteger(receta.kcalPorRacion, 1)}">320</span> kcal/ración
-				</dd>
+				<dt>Energia</dt>
+				<dd th:text="${receta.kcalPorRacion()} + ' kcal/racion'">320</dd>
+				<dt>Dificultad</dt>
+				<dd th:text="${receta.dificultad()}">MEDIA</dd>
 				<dt>Vegetariana</dt>
-				<dd th:text="${receta.vegetariana} ? 'Sí' : 'No'">Sí</dd>
+				<dd th:text="${receta.vegetariana()} ? 'Si' : 'No'">Si</dd>
 				<dt>Destacada</dt>
-				<dd th:text="${receta.destacada} ? 'Sí' : 'No'">Sí</dd>
-				<dt>Fecha de alta</dt>
-				<dd th:text="${#temporals.format(receta.fechaAlta, 'dd/MM/yyyy')}">10/01/2026</dd>
+				<dd th:text="${receta.destacada()} ? 'Si' : 'No'">Si</dd>
+				<dt>Fecha</dt>
+				<dd th:text="${#temporals.format(receta.fechaAlta(), 'dd/MM/yyyy')}">01/01/2026</dd>
+				<dt>Media valoraciones</dt>
+				<dd th:text="${receta.mediaValoraciones() != null ? #numbers.formatDecimal(receta.mediaValoraciones(), 1, 1) : 'Sin valoraciones'}">4.5</dd>
 			</dl>
 		</article>
+
+		<section class="detalle">
+			<h2>Valoraciones</h2>
+			<p th:if="${#lists.isEmpty(receta.valoraciones())}">Todavia no hay valoraciones.</p>
+			<ul th:unless="${#lists.isEmpty(receta.valoraciones())}">
+				<li th:each="v : ${receta.valoraciones()}">
+					<strong th:text="${v.estrellas()} + ' estrellas'">5</strong>
+					— <span th:text="${v.comentario()}">comentario</span>
+					(<span th:text="${#temporals.format(v.fecha(), 'dd/MM/yyyy')}">01/01/2026</span>)
+				</li>
+			</ul>
+
+			<form class="formulario" th:action="@{/recetas/{id}/valoraciones(id=${receta.id()})}" method="post">
+				<label for="estrellas">Estrellas (1-5)</label>
+				<input id="estrellas" type="number" name="estrellas" min="1" max="5" required>
+				<label for="comentario">Comentario</label>
+				<textarea id="comentario" name="comentario" rows="2" required></textarea>
+				<button type="submit">Anadir valoracion</button>
+			</form>
+		</section>
 	</main>
 </body>
 </html>

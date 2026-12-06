@@ -17,23 +17,32 @@
 
 	<main class="contenido">
 		<form class="formulario" th:action="@{/recetas/nueva}" th:object="${receta}" method="post">
-			<label for="nombre">Nombre</label>
-			<input id="nombre" type="text" name="nombre" th:field="*{nombre}" required>
+			<input type="hidden" th:field="*{id}">
 
-			<label for="descripcion">Descripción</label>
-			<textarea id="descripcion" name="descripcion" rows="3" th:field="*{descripcion}" required></textarea>
+			<label for="nombre">Nombre</label>
+			<input id="nombre" type="text" th:field="*{nombre}" required>
+
+			<label for="descripcion">Descripcion</label>
+			<textarea id="descripcion" rows="3" th:field="*{descripcion}" required></textarea>
 
 			<label for="ingredientes">Ingredientes</label>
-			<textarea id="ingredientes" name="ingredientes" rows="2" th:field="*{ingredientes}" required
-				placeholder="separados por comas"></textarea>
+			<textarea id="ingredientes" rows="2" th:field="*{ingredientes}" required></textarea>
 
-			<label for="minutosPreparacion">Minutos de preparación</label>
-			<input id="minutosPreparacion" type="number" min="1" name="minutosPreparacion"
-				th:field="*{minutosPreparacion}" required>
+			<label for="minutosPreparacion">Minutos</label>
+			<input id="minutosPreparacion" type="number" min="1" th:field="*{minutosPreparacion}" required>
 
-			<label for="kcalPorRacion">kcal por ración</label>
-			<input id="kcalPorRacion" type="number" min="0" name="kcalPorRacion"
-				th:field="*{kcalPorRacion}" required>
+			<label for="kcalPorRacion">kcal por racion</label>
+			<input id="kcalPorRacion" type="number" min="0" th:field="*{kcalPorRacion}" required>
+
+			<label for="categoriaId">Categoria</label>
+			<select id="categoriaId" name="categoriaId" required>
+				<option th:each="c : ${categorias}" th:value="${c.id()}" th:text="${c.nombre()}">Cat</option>
+			</select>
+
+			<label for="dificultad">Dificultad</label>
+			<select id="dificultad" th:field="*{dificultad}" required>
+				<option th:each="d : ${dificultades}" th:value="${d}" th:text="${d}">MEDIA</option>
+			</select>
 
 			<div class="checks">
 				<label>
