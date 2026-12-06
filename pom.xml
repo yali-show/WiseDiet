@@ -12,7 +12,7 @@
 	<artifactId>recetas</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>recetas</name>
-	<description>Catalogo de Recetas MDAI Entrega 1</description>
+	<description>Catalogo de Recetas MDAI Entrega 2</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -37,6 +37,19 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-h2console</artifactId>
 		</dependency>
 
 		<dependency>
